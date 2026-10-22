@@ -4,8 +4,8 @@
 
 | Component | Role | Technology / approach |
 |---|---|---|
-| **Control plane** (panel) | UI, API, data model, Quadlet generation, change planning, backup scheduler, notifications | Go or NestJS; PostgreSQL for state; UI on SolidStart/React |
-| **Agent** | Executes operations in the context of a workspace user: writes units, `daemon-reload`, start/stop, access to the Podman socket | Go binary; runs as root and switches into the user via `machinectl` / `systemctl --user -M`; libpod API via `/run/user/UID/podman/podman.sock` |
+| **Control plane** (panel) | UI, API, data model, Quadlet generation, change planning, backup scheduler, notifications | Rust (`axum`, `sqlx`); PostgreSQL for state; Solid SPA embedded in the binary; ConnectRPC API |
+| **Agent** | Executes operations in the context of a workspace user: writes units, `daemon-reload`, start/stop, access to the Podman socket | Rust, same binary as the control plane at Alpha; runs as root with a fixed operation whitelist and switches into the user via `systemd-run --machine` / D-Bus `--machine`; Podman REST API via `/run/user/UID/podman/podman.sock` |
 | **systemd + Quadlet** | Container lifecycle, restarts, dependencies, health, auto-update with rollback | Quadlet `.container` / `.pod` / `.network` / `.volume` / `.build`; templated units such as `web@.container` |
 | **Podman (rootless)** | Isolation, networks, in-workspace DNS, secrets, image builds | netavark + aardvark-dns; crun; `podman secret`; buildah |
 | **Edge proxy** | Domains, TLS, routing to upstreams, graceful switch on deploy | Caddy driven via admin API; optional HAProxy on L4 in front |
