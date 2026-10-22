@@ -34,4 +34,4 @@ packages/web   Panel SPA
 docs/          ADRs and working notes (Obsidian vault)
 ```
 
-CLI: one binary, three entry points as safety tiers. `marik` for read and reversible actions, `maurice` for everything with confirmation on destructive actions, `maurice-odyssey-stella` for forced scripted recovery behind an extra guard. The server unit is `maurice.service`; the project's full name is Maurice Odyssey Stella. [ADR-007](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/007-cli-safety-tiers.md)
+CLI: one binary, three entry points as safety tiers. `marik` for read and reversible actions, `maurice` for everything with confirmation on destructive actions, `maurice-odysseus-stella` for forced scripted recovery behind an extra guard. The server unit is `maurice.service`; the project's full name is Maurice Odysseus Stella. [ADR-007](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/007-cli-safety-tiers.md)
