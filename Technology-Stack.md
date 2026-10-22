@@ -4,7 +4,7 @@ Decided choices link to their architecture decision record (ADR).
 
 | Layer | Choice | Why |
 |---|---|---|
-| Host OS | Fedora Server for development and Alpha; Debian 13 as second target; production host moves to the Fedora family (Fedora Server or AlmaLinux 10) at MVP. SELinux enforcing is assumed. | Freshest Podman and Quadlet, native support. [ADR-003](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/003-fedora-family-host-and-selinux.md) |
+| Host OS | Ubuntu 26.04 LTS (Podman 5.7) for development, CI and production; Fedora Server and Debian 13 as secondary targets. Generation stays SELinux-aware (`:Z` always). | Newest Podman among the LTS options and an in-place upgrade for the current server. [ADR-008](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/008-ubuntu-lts-primary-host.md), supersedes ADR-003 |
 | Runtime | Podman 5.x, crun, netavark, aardvark-dns | Rootless, DNS by name, fast start |
 | Orchestration | `systemd --user` + Quadlet | Restarts, dependencies, auto-update with rollback |
 | Control plane and agent | Rust: `tokio`, `axum`, `zbus` for systemd D-Bus, Podman REST client generated from its OpenAPI spec, `sqlx`. One binary, static musl build. | Type-enforced plan/apply, memory safety in the root agent. [ADR-001](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/001-rust-for-control-plane-and-agent.md), [ADR-002](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/002-single-root-agent.md) |
