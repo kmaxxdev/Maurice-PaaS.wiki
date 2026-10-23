@@ -11,28 +11,28 @@ honest: containers, logs and network are visible. No AI, no proxy, no backups.
 
 **Scope**
 
-- [ ] Create / delete a workspace with the full system-user lifecycle (see [[Architecture]], Isolation and users).
-- [ ] Service from a ready image and service from a Dockerfile in a git repo
+- [x] Create / delete a workspace with the full system-user lifecycle (see [[Architecture]], Isolation and users).
+- [x] Service from a ready image and service from a Dockerfile in a git repo
       (clone by key, `podman build`, tag by SHA).
-- [ ] Quadlet generation (`.container`, `.network`, `.volume`) applied through
+- [x] Quadlet generation (`.container`, `.network`, `.volume`) applied through
       the agent; the resulting unit is viewable in the UI.
-- [ ] Operations: deploy, restart, stop, delete; systemd status and health view.
-- [ ] journald logs in the UI filtered by service; journald limits configured.
-- [ ] Workspace network with DNS by name; internal ports closed by default;
+- [x] Operations: deploy, restart, stop, delete; systemd status and health view.
+- [x] journald logs in the UI filtered by service; journald limits configured.
+- [x] Workspace network with DNS by name; internal ports closed by default;
       explicit publish on `127.0.0.1` or a chosen IP.
-- [ ] Secrets: entered in the UI, stored encrypted in the DB, delivered via
+- [x] Secrets: entered in the UI, stored encrypted in the DB, delivered via
       `podman secret`; env vars with `{{service.field}}` references.
-- [ ] Deterministic validator: env syntax, unresolved references, port
+- [x] Deterministic validator: env syntax, unresolved references, port
       conflicts, unknown hostnames, Quadlet generator dry-run.
-- [ ] Minimal UI: workspaces → projects → services, service card, logs, action
+- [x] Minimal UI: workspaces → projects → services, service card, logs, action
       buttons; `podman stats` in the service card.
 
 **Done criteria**
 
 - [ ] Any current project comes up through the panel from scratch without SSH.
-- [ ] Server reboot: every service comes back on its own (linger + systemd).
-- [ ] Deleting a workspace leaves no users, files or subuid entries on the host.
-- [ ] No port is reachable from outside without the explicit `published` flag.
+- [x] Server reboot: every service comes back on its own (linger + systemd).
+- [x] Deleting a workspace leaves no users, files or subuid entries on the host.
+- [x] No port is reachable from outside without the explicit `published` flag.
 
 **Main risks**
 
