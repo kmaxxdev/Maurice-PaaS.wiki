@@ -1,6 +1,6 @@
 # Maurice PaaS Wiki
 
-Maurice is a single-server deployment platform built on rootless Podman, Quadlet and systemd. This wiki holds the full plan, the architecture and the operating guides. The repository [README](https://github.com/kmaxxdev/Maurice-PaaS#readme) is the short introduction; start there if you are new.
+Maurice is a single-server deployment platform built on rootless Podman, Quadlet and systemd. This wiki holds the full plan, the architecture and the operating guides. **Status: Alpha works end to end; see the [[Alpha Guide]].** The repository [README](https://github.com/kmaxxdev/Maurice-PaaS#readme) is the short introduction; start there if you are new.
 
 ## The plan
 
@@ -36,7 +36,11 @@ Maurice is a single-server deployment platform built on rootless Podman, Quadlet
 
 ## Guides
 
-Installation, operations and recovery guides will appear here once there is something to install. Until then the [[Roadmap]] shows where the project stands.
+| Page | What it covers |
+|---|---|
+| [[Alpha Guide]] | What works today, installation on a host, browser walkthrough with screenshots, CLI walkthrough, known limits |
+
+Operations and recovery guides follow with MVP.
 
 ---
 

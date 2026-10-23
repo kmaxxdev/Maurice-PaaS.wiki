@@ -1,5 +1,8 @@
 **[[Home]]**
 
+**Guides**
+- [[Alpha Guide]]
+
 **Plan**
 - [[Goals and Scope]]
 - [[Principles]]
