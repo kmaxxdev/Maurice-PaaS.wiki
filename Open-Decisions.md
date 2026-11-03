@@ -11,12 +11,15 @@
 | API style | ConnectRPC over Protobuf | [ADR-005](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/005-connectrpc-api.md) |
 | CLI safety tiers | `marik` / `maurice` / `maurice-odysseus-stella` over token scopes | [ADR-007](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/007-cli-safety-tiers.md) |
 | UI | Solid SPA in the binary, own kit on Kobalte | [ADR-006](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/006-solid-spa-and-ui-kit.md) |
+| Edge | Two tiers: rootful host Caddy for TLS and domains, rootless workspace edge (Caddy) per environment that owns routes, expose and traffic switching | [ADR-009](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/009-two-tier-edge.md) |
+| Zero-downtime and canary | Template unit per version; blue-green and canary are weights on a workspace edge route, sticky by cookie | [ADR-010](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/010-blue-green-and-canary-as-route-weights.md) |
+| Auth | Local accounts (argon2id), HttpOnly sessions, scoped tokens, roles admin / operator / viewer, audit on every apply; OIDC later | [ADR-011](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/011-local-accounts-sessions-and-scoped-tokens.md) |
+| Environments and ports | dev / staging / prod inside one workspace, each with its own network and secrets; one contiguous host port block per workspace | [ADR-012](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/012-environments-and-port-blocks.md) |
 
 ## Still open
 
 | Question | Options | Decide by |
 |---|---|---|
-| Caddy vs Traefik | Caddy via admin API is runtime-independent; Traefik is convenient with labels but ties the proxy to Podman | MVP (leaning Caddy) |
 | Is HAProxy L4 needed | Only for DDoS / raw TCP traffic; otherwise an extra component | MVP, based on load |
 | Rootful services (nodes, ClickHouse) | Manage through the panel as *external* units or keep outside the panel | MVP |
 | Plan storage format | JSON diffs in the DB vs a git repository of generated units | MVP |

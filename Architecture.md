@@ -8,7 +8,7 @@
 | **Agent** | Executes operations in the context of a workspace user: writes units, `daemon-reload`, start/stop, access to the Podman socket | Rust, same binary as the control plane at Alpha; runs as root with a fixed operation whitelist and switches into the user via `systemd-run --machine` / D-Bus `--machine`; Podman REST API via `/run/user/UID/podman/podman.sock` |
 | **systemd + Quadlet** | Container lifecycle, restarts, dependencies, health, auto-update with rollback | Quadlet `.container` / `.pod` / `.network` / `.volume` / `.build`; templated units such as `web@.container` |
 | **Podman (rootless)** | Isolation, networks, in-workspace DNS, secrets, image builds | netavark + aardvark-dns; crun; `podman secret`; buildah |
-| **Edge proxy** | Domains, TLS, routing to upstreams, graceful switch on deploy | Caddy driven via admin API; optional HAProxy on L4 in front |
+| **Edge proxy** | Domains, TLS, routing to upstreams, graceful switch on deploy | Two tiers of Caddy driven via admin API: a host edge for TLS and domains, a workspace edge per environment for routes and traffic switching ([ADR-009](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/009-two-tier-edge.md)); optional HAProxy on L4 in front |
 | **Registry** | Stores built images by digest for dev → prod promotion | Local OCI registry (zot or distribution) |
 | **Logs** | Centralised logs with rotation and rate limiting | journald (`LogDriver=journald`), read through the journal API |
 | **Notifier** | Events and alerts | Telegram; subscribes to podman events and `OnFailure=` of units |
@@ -31,11 +31,14 @@ User / Claude Code / Telegram
         |                         |
         v                         v
      [Agent] --machinectl--> [ws-<project>] rootless Podman + systemd --user
-        |                         |- web@.service        (stateless, blue-green)
-        |                         |- postgres.service    (stateful, restart)
-        |                         |- <project>.network   (aardvark DNS: postgres, web, ...)
+        |                         |  port block 21000-21499
+        |                         |- prod-edge.service    (workspace edge, 127.0.0.1:21000)
+        |                         |- prod-web@.service    (stateless, versions as instances)
+        |                         |- prod-postgres.service (stateful, restart)
+        |                         |- prod.network         (aardvark DNS: postgres, web, ...)
+        |                         |- dev-edge.service, dev-web@.service, dev.network ...
         v
-   [Caddy admin API] <-- routes domain -> 127.0.0.1:<port>
+   [host edge: Caddy admin API] <-- domain -> 127.0.0.1:<workspace edge port>
         |
    [HAProxy L4, optional] <-- public IPs, PROXY protocol
 ```
@@ -62,9 +65,13 @@ User / Claude Code / Telegram
   stable `NetworkAlias` (`web`). Everything talks via the alias.
 - Publishing a port is an explicit action: host port, host IP (default
   `127.0.0.1` for the proxy), optionally `0.0.0.0`.
-- Cross-workspace connectivity goes through an *access link*: the service is
-  published on an internal host address, the panel shows
-  `host.containers.internal:<port>` and can revoke the link.
+- Cross-workspace connectivity goes through an *internal link*: the owning
+  workspace marks a service shareable, its workspace edge serves an internal
+  route on a port from the workspace block bound to an internal host address,
+  and the consumer writes `{{shop.web.url}}` in an env var. The panel resolves
+  it, shows the link and can revoke it.
+- Every host port a workspace uses comes from its contiguous port block
+  (default 500 ports), so conflicts between workspaces cannot occur.
 - Multiple public IPs separate zones (admin/SSH, public services, node P2P),
   not TLS.
 
@@ -72,9 +79,13 @@ User / Claude Code / Telegram
 
 - Start `web@<new>` without the alias; with `Notify=healthy`, `systemctl start`
   returns only after the health check passes.
-- Switch traffic: Caddy admin API changes the upstream; for internal traffic,
+- Switch traffic: the workspace edge route gets the new instance at weight 100
+  and the old at 0 in one admin API push; for in-network consumers,
   `network connect --alias` on the new container, `disconnect` on the old. Two
   containers never hold the same alias at once.
+- Canary is the same route with a percentage on a `canary` instance set and a
+  cookie-sticky policy; promote and abort are weight changes
+  ([ADR-010](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/010-blue-green-and-canary-as-route-weights.md).
 - The old container gets `SIGTERM` and drains within `StopTimeout`. Graceful
   shutdown in applications is mandatory.
 - The previous image stays in the registry; rollback is the same process in reverse.

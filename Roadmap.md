@@ -50,10 +50,16 @@ and becomes the main operations tool.
 
 **Scope**
 
-- [ ] Edge proxy: Caddy driven by the panel via admin API; domain → service in
-      two clicks; wildcard via DNS-01 for own domains; domain bound to a public IP.
+- [ ] Environments dev / staging / prod inside a workspace, chosen at creation;
+      one contiguous host port block per workspace (ADR-012).
+- [ ] Authentication: local accounts, sessions, scoped tokens, roles, audit (ADR-011).
+- [ ] Edge in two tiers: host Caddy for TLS and domains, workspace edge per
+      environment for routes and expose (ADR-009); domain → service in two clicks;
+      wildcard via DNS-01 for own domains; domain bound to a public IP.
 - [ ] Blue-green deploy for stateless services (see [[Architecture]], Zero-downtime deploy); restart mode with an
       explicit warning for stateful; rollback to the previous digest.
+- [ ] Canary track in prod: percentage of users, sticky, promote or abort (ADR-010);
+      promote a tested digest from staging to prod.
 - [ ] Local registry; images stored and promoted by digest.
 - [ ] Auto-deploy via webhook from GitHub/GitLab/Gitea; manual deploy button;
       deployment history.
@@ -65,7 +71,7 @@ and becomes the main operations tool.
       `clickhouse-backup`; a *restore* button.
 - [ ] Database users: admin / app / readonly roles for Postgres, ClickHouse,
       Dragonfly, RabbitMQ; password rotation with dependent restarts.
-- [ ] Cross-workspace access links (see [[Architecture]], Network and ports).
+- [ ] Internal links between workspaces, `{{shop.web.url}}` (see [[Architecture]], Network and ports).
 - [ ] Resource limits: cpuset for prod, slices for the rest; memory limits per service.
 - [ ] Telemetry: VictoriaMetrics with exporters, CPU/memory/network/disk charts
       per workspace and service, deploy markers on charts (see [[Telemetry]]).
