@@ -48,8 +48,8 @@ Open `http://127.0.0.1:7700/` (through an SSH tunnel: `ssh -L 7700:127.0.0.1:770
 
 ![Workspaces](images/alpha-home.png)
 
-1. Existing workspaces with environment (`dev` or `prod`), system user, uid, subuid range and home.
-2. Create a workspace: a name and an environment. **Plan** opens the plan dialog; nothing happens until you apply it.
+1. Existing workspaces with their environments (`dev`, `staging`, `prod`), system user, uid, subuid range and home.
+2. Create a workspace: a name and the environments to create (dev and prod by default; any can be added later from the workspace page). Each environment gets its own Podman network, services and secrets ([ADR-012](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/012-environments-and-port-blocks.md)). **Plan** opens the plan dialog; nothing happens until you apply it.
 
 ### A workspace
 
@@ -94,12 +94,13 @@ Destructive plans look different:
 ## Walkthrough in the terminal
 
 ```
-marik workspace create shop --env dev         # prints a plan
-marik plan apply <plan-id>                    # creates ws-shop
+marik workspace create shop --env dev --env prod   # prints a plan; same as the default
+marik plan apply <plan-id>                         # creates ws-shop and one network per environment
+marik workspace add-env <ws> staging               # plan adding an environment later
 
 WS=$(marik workspace list | awk '{print $1}')
-printf 's3cret' | marik secret set $WS pg_admin
-marik service upsert $WS -f examples/postgres-service.json
+printf 's3cret' | marik secret set $WS pg_admin --env dev
+marik service upsert $WS -f examples/postgres-service.json --env dev
 marik plan apply <plan-id>                    # writes the units
 marik service list $WS
 marik service deploy <service-id> && marik plan apply <plan-id>   # waits for healthy
