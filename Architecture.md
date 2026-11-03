@@ -8,7 +8,7 @@
 | **Agent** | Executes operations in the context of a workspace user: writes units, `daemon-reload`, start/stop, access to the Podman socket | Rust, same binary as the control plane at Alpha; runs as root with a fixed operation whitelist and switches into the user via `systemd-run --machine` / D-Bus `--machine`; Podman REST API via `/run/user/UID/podman/podman.sock` |
 | **systemd + Quadlet** | Container lifecycle, restarts, dependencies, health, auto-update with rollback | Quadlet `.container` / `.pod` / `.network` / `.volume` / `.build`; templated units such as `web@.container` |
 | **Podman (rootless)** | Isolation, networks, in-workspace DNS, secrets, image builds | netavark + aardvark-dns; crun; `podman secret`; buildah |
-| **Edge proxy** | Domains, TLS, routing to upstreams, graceful switch on deploy | Two tiers of Caddy driven via admin API: a host edge for TLS and domains, a workspace edge per environment for routes and traffic switching ([ADR-009](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/009-two-tier-edge.md)); optional HAProxy on L4 in front |
+| **Edge proxy** | Domains, TLS, routing to upstreams, graceful switch on deploy | Two tiers of Caddy driven by config files and `caddy reload`: a host edge for TLS and domains, a workspace edge (one per workspace, on every environment network) for routes and traffic switching ([ADR-009](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/009-two-tier-edge.md)); optional HAProxy on L4 in front |
 | **Registry** | Stores built images by digest for dev → prod promotion | Local OCI registry (zot or distribution) |
 | **Logs** | Centralised logs with rotation and rate limiting | journald (`LogDriver=journald`), read through the journal API |
 | **Notifier** | Events and alerts | Telegram; subscribes to podman events and `OnFailure=` of units |
@@ -32,11 +32,11 @@ User / Claude Code / Telegram
         v                         v
      [Agent] --machinectl--> [ws-<project>] rootless Podman + systemd --user
         |                         |  port block 21000-21499
-        |                         |- prod-edge.service    (workspace edge, 127.0.0.1:21000)
-        |                         |- prod-web@.service    (stateless, versions as instances)
+        |                         |- edge.service         (workspace edge on every env network, publishes the block)
+        |                         |- prod-web.service     (stateless; container name carries the version)
         |                         |- prod-postgres.service (stateful, restart)
-        |                         |- prod.network         (aardvark DNS: postgres, web, ...)
-        |                         |- dev-edge.service, dev-web@.service, dev.network ...
+        |                         |- shop-prod.network    (aardvark DNS: postgres, web, ...)
+        |                         |- dev-web.service, shop-dev.network ...
         v
    [host edge: Caddy admin API] <-- domain -> 127.0.0.1:<workspace edge port>
         |

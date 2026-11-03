@@ -50,12 +50,12 @@ and becomes the main operations tool.
 
 **Scope**
 
-- [ ] Environments dev / staging / prod inside a workspace, chosen at creation;
+- [x] Environments dev / staging / prod inside a workspace, chosen at creation;
       one contiguous host port block per workspace (ADR-012).
-- [ ] Authentication: local accounts, sessions, scoped tokens, roles, audit (ADR-011).
-- [ ] Edge in two tiers: host Caddy for TLS and domains, workspace edge per
-      environment for routes and expose (ADR-009); domain → service in two clicks;
-      wildcard via DNS-01 for own domains; domain bound to a public IP.
+- [x] Authentication: local accounts, sessions, scoped tokens, roles, audit (ADR-011).
+- [x] Edge in two tiers: host Caddy for TLS and domains, workspace edge for routes
+      and expose (ADR-009); domain → service; public IP per domain.
+- [ ] Wildcard certificates via DNS-01 for own domains (provider plugins in the host edge image).
 - [ ] Blue-green deploy for stateless services (see [[Architecture]], Zero-downtime deploy); restart mode with an
       explicit warning for stateful; rollback to the previous digest.
 - [ ] Canary track in prod: percentage of users, sticky, promote or abort (ADR-010);
