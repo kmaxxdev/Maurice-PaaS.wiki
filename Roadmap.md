@@ -1,7 +1,14 @@
 # Roadmap
 
 Four stages. Each stage has a purpose, a scope, done criteria and the main
-risks. Checkboxes track progress.
+risks. Checkboxes track progress; the live state is on the
+[task board](https://github.com/users/kmaxxdev/projects/1) and in the
+[README](https://github.com/kmaxxdev/Maurice-PaaS#features).
+
+**State on 14 December 2026:** Alpha is done. MVP is in progress: wave 1 and
+PostgreSQL backups are in `main`; the order of the rest changed after the
+[compose / change detection design note](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/notes/design-compose-triggers-change-detection.md),
+because deploying the owner's compose-style projects comes first.
 
 ### Alpha — the core works
 
@@ -29,7 +36,8 @@ honest: containers, logs and network are visible. No AI, no proxy, no backups.
 
 **Done criteria**
 
-- [ ] Any current project comes up through the panel from scratch without SSH.
+- [x] Any current project comes up through the panel from scratch without SSH
+      (a real seven-service project on the dev VM, entirely through `marik`).
 - [x] Server reboot: every service comes back on its own (linger + systemd).
 - [x] Deleting a workspace leaves no users, files or subuid entries on the host.
 - [x] No port is reachable from outside without the explicit `published` flag.
@@ -50,39 +58,65 @@ and becomes the main operations tool.
 
 **Scope**
 
-- [x] Environments dev / staging / prod inside a workspace, chosen at creation;
-      one contiguous host port block per workspace (ADR-012).
-- [x] Authentication: local accounts, sessions, scoped tokens, roles, audit (ADR-011).
-- [x] Edge in two tiers: host Caddy for TLS and domains, workspace edge for routes
-      and expose (ADR-009); domain → service; public IP per domain.
-- [ ] Wildcard certificates via DNS-01 for own domains (provider plugins in the host edge image).
-- [ ] Blue-green deploy for stateless services (see [[Architecture]], Zero-downtime deploy); restart mode with an
-      explicit warning for stateful; rollback to the previous digest.
-- [ ] Canary track in prod: percentage of users, sticky, promote or abort (ADR-010);
-      promote a tested digest from staging to prod.
-- [ ] Local registry; images stored and promoted by digest.
-- [ ] Auto-deploy via webhook from GitHub/GitLab/Gitea; manual deploy button;
-      deployment history.
+*Wave 1, on the internet*
+
+- [x] Environments dev / staging / prod inside a workspace; one contiguous host
+      port block per workspace (ADR-012).
+- [x] Authentication: local accounts, sessions, scoped tokens, roles admin /
+      operator / viewer, audit log (ADR-011).
+- [x] Edge in two tiers: host Caddy for TLS and domains, workspace edge for
+      routes and expose (ADR-009); domain → service; public IP per domain.
+- [ ] TLS through ACME verified on a real public domain (#57).
+- [ ] Wildcard certificates via DNS-01.
+
+*Deploying real projects (moved ahead)*
+
+- [x] Health checks in Quadlet (`HealthCmd`, `HealthOnFailure`, `Notify=healthy`)
+      with defaults for known images; command, ulimits, build args and context.
+- [x] `{{service.field}}` references with credentials delivered as podman secrets.
+- [x] Change detection: per-project git mirror, commit pinned at plan time,
+      content-hash image tags, reuse, `--rebuild`, no-op deploys (#41).
+- [ ] Variables and template values; dependencies, jobs, volumes, hardening
+      (#43, #44, being integrated).
+- [ ] Project deploy, sync and full (#45); compose import (#46) and linked
+      compose projects (#47).
+- [ ] Auto-deploy: webhook receiver (#26), trigger rules (#40), deploy page (#48).
+
+*Wave 2, deploy properly*
+
+- [ ] Blue-green deploy for stateless services with rollback (#24); restart
+      mode for stateful services (works today).
+- [ ] Canary track in prod (#36); promote between environments (#37).
+- [ ] Local registry; images deployed and promoted by digest (#25).
+
+*Wave 3, data*
+
+- [x] Backups of PostgreSQL to S3: manifest, verify by restore, restore to a
+      scratch copy or in place, schedules and retention (ADR-013).
+- [ ] Backups verified on AWS S3 / R2 (#53); other engines (#55); the panel
+      database (#59).
 - [ ] Service catalogue: Postgres, ClickHouse, Dragonfly, RabbitMQ, MinIO
-      templates with parameters, generated passwords and secrets.
-- [ ] Health checks in Quadlet (`HealthCmd`, `HealthOnFailure`, `Notify=healthy`).
-- [ ] Telegram notifications: crashes, failed deploys, backup results, restarts.
-- [ ] Backups to S3: schedule, retention, restic/rclone; `pg_dump` and
-      `clickhouse-backup`; a *restore* button.
-- [ ] Database users: admin / app / readonly roles for Postgres, ClickHouse,
-      Dragonfly, RabbitMQ; password rotation with dependent restarts.
-- [ ] Internal links between workspaces, `{{shop.web.url}}` (see [[Architecture]], Network and ports).
-- [ ] Resource limits: cpuset for prod, slices for the rest; memory limits per service.
-- [ ] Telemetry: VictoriaMetrics with exporters, CPU/memory/network/disk charts
-      per workspace and service, deploy markers on charts (see [[Telemetry]]).
-- [ ] Panel authentication, panel roles (admin / operator / viewer), audit log.
+      templates with generated passwords (#27).
+- [ ] Database users: admin / app / readonly roles; rotation with dependent
+      restarts (#28, #50).
+- [ ] Internal links between workspaces, `{{shop.web.url}}` (#30); internal
+      routes exist.
+
+*Wave 4, operate*
+
+- [ ] Telegram notifications (#31).
+- [ ] Telemetry with VictoriaMetrics and charts (#32).
+- [ ] Resource limits, slices, drift detection (#33).
+- [ ] Export / import an installation (#38); named networks with fixed
+      subnets (#39).
 
 **Done criteria**
 
 - [ ] All production projects migrated from Coolify; Coolify switched off.
 - [ ] Redeploying a stateless service under load produces no client-side errors
       given correct graceful shutdown.
-- [ ] Postgres restore from an S3 backup verified on a test workspace.
+- [x] Postgres restore from an S3 backup verified on a test workspace (dev VM;
+      cloud providers still to check, #53).
 - [ ] No application uses an admin database connection string.
 - [ ] A service crash reaches Telegram within one minute.
 
@@ -92,8 +126,8 @@ and becomes the main operations tool.
   Needs reconcile and a drift warning.
 - DNS alias switching vs. connection caches in clients. Must be tested on real
   services with connection pools.
-- Caddy admin API has no config persistence: the panel must be able to rebuild
-  the whole config after a Caddy restart.
+- Caddy configuration must be rebuildable from the panel's tables after a
+  restart (done: both edges are driven by config files and `caddy reload`).
 
 ### Beta — the full feature set
 
@@ -108,8 +142,8 @@ some may be cut based on real use.
 - [ ] MCP server over the panel API: read tools (workspaces, services, units,
       networks, ports, logs, deployments) and planning tools (`plan_deploy`,
       `plan_env_change`, `plan_publish_port`).
-- [ ] Tokens with scopes read / plan / apply bound to workspaces. `apply` for
-      prod is issued to humans only.
+- [x] Tokens with scopes read / plan / apply bound to workspaces. `apply` for
+      prod is issued to humans only (done in MVP wave 1).
 - [ ] Claude Code and other MCP clients connect directly to the server.
 
 *Built-in agent*
@@ -182,7 +216,8 @@ bugs, Podman and template updates, new features on request.
 **Scope**
 
 - [ ] Documentation: installation, security model, Quadlet generation format,
-      API/MCP, disaster recovery.
+      API/MCP, disaster recovery. User guides exist in `docs/`; security model,
+      unit format and disaster recovery are still missing.
 - [ ] Panel and agent upgrade procedure without downtime of managed services
       (the panel is not a runtime dependency).
 - [ ] Podman version compatibility matrix; tests for Podman upgrades

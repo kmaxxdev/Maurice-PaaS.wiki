@@ -1,6 +1,6 @@
 # Maurice PaaS Wiki
 
-Maurice is a single-server deployment platform built on rootless Podman, Quadlet and systemd. This wiki holds the full plan, the architecture and the operating guides. **Status: Alpha works end to end; see the [[Alpha Guide]].** The repository [README](https://github.com/kmaxxdev/Maurice-PaaS#readme) is the short introduction; start there if you are new.
+Maurice is a single-server deployment platform built on rootless Podman, Quadlet and systemd. This wiki holds the full plan, the architecture and the operating guides. **Status: Alpha done, MVP in progress.** User guides live in the repository under [`docs/`](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/README.md); this wiki keeps the long-range plan. The repository [README](https://github.com/kmaxxdev/Maurice-PaaS#readme) is the short introduction; start there if you are new.
 
 ## The plan
 
@@ -36,12 +36,8 @@ Maurice is a single-server deployment platform built on rootless Podman, Quadlet
 
 ## Guides
 
-| Page | What it covers |
-|---|---|
-| [[Alpha Guide]] | What works today, installation on a host, browser walkthrough with screenshots, CLI walkthrough, known limits |
-
-Operations and recovery guides follow with MVP.
+The guides moved into the repository so they change together with the code: [concepts, installation, services, deploys, edge, backups, auth, operations and the CLI reference](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/README.md). The old [[Alpha Guide]] page only points there.
 
 ---
 
-Based on the Maurice PaaS plan v0.4 (22 October 2026). Pages are updated as decisions are made and stages complete.
+Based on the Maurice PaaS plan v0.4 (22 October 2026); brought in line with the code on 14 December 2026.

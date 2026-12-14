@@ -1,7 +1,7 @@
 **[[Home]]**
 
 **Guides**
-- [[Alpha Guide]]
+- [User guides (docs/)](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/README.md)
 
 **Plan**
 - [[Goals and Scope]]

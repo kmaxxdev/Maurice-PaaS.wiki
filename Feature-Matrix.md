@@ -1,5 +1,10 @@
 # Feature matrix by stage
 
+The plan by stage. What actually works, and how well it is proven, is the
+[features table in the README](https://github.com/kmaxxdev/Maurice-PaaS#features).
+Since this matrix was written, backups (PostgreSQL), health checks, change
+detection and the compose groundwork moved ahead of blue-green and the registry.
+
 | Area | Alpha | MVP | Beta | Release |
 |---|---|---|---|---|
 | Workspaces / users | create, delete, subuid, linger | resource limits, cpuset, panel roles, audit | dev workspace, SSH, toolbx | regression, docs |
