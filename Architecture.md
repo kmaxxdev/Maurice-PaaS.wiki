@@ -51,8 +51,9 @@ User / Claude Code / Telegram
   `loginctl enable-linger`.
 - Services inside a workspace trust each other and share the user. A dedicated
   user `ws-<project>-<service>` is created only when the *isolate* flag is set
-  (signers, parsers of untrusted input).
-- Nodes and ClickHouse that need full network performance run rootful with
+  (signers, parsers of untrusted input). Planned: the flag is stored on a
+  service but has no effect yet.
+- Planned: nodes and ClickHouse that need full network performance run rootful with
   `Network=host`; for them the panel only offers lifecycle management.
 - Deleting a workspace: stop units → `podman system reset` as the user →
   `disable-linger` → `userdel -r` → release the subuid range.
