@@ -20,7 +20,7 @@ The tables as they are in `main` (migrations in [`crates/maurice-db/migrations`]
 | **users**, **sessions**, **tokens**, **audit** | login, argon2id hash, role; cookie session with idle expiry; token scopes, workspaces, `human`; principal, action, target, tier, outcome | [ADR-011](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/011-local-accounts-sessions-and-scoped-tokens.md) |
 | **backup_targets**, **backup_policies**, **backups**, **backup_jobs** | per-workspace bucket with sealed credentials; schedule and retention per service; one row per dump with manifest and verify result; run / verify / restore jobs | [ADR-013](https://github.com/kmaxxdev/Maurice-PaaS/blob/main/docs/decisions/013-postgres-backups-to-s3.md) |
 
-## Being integrated (`feat/compose-groundwork`)
+## Newest (merged 2026-12-14, d479c1f)
 
 | Table / field | Notes |
 |---|---|

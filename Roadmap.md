@@ -76,8 +76,8 @@ and becomes the main operations tool.
 - [x] `{{service.field}}` references with credentials delivered as podman secrets.
 - [x] Change detection: per-project git mirror, commit pinned at plan time,
       content-hash image tags, reuse, `--rebuild`, no-op deploys (#41).
-- [ ] Variables and template values; dependencies, jobs, volumes, hardening
-      (#43, #44, being integrated).
+- [x] Variables and template values; dependencies, jobs, volumes, hardening
+      (#43, #44, merged 2026-12-14).
 - [ ] Project deploy, sync and full (#45); compose import (#46) and linked
       compose projects (#47).
 - [ ] Auto-deploy: webhook receiver (#26), trigger rules (#40), deploy page (#48).
